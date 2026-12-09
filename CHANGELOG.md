@@ -6,6 +6,11 @@ line under `[Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- `scripts/check_recording.py quality` reports a video whose name it does not recognise as `CHECK` and exits 1, instead of
+  skipping it; `--kind <file>=<kind>` (repeatable) checks such a clip as one of the recording guide's kinds.
+
 ### Added
 
 - Footage: the Tab 9 session of 2026-12-09 (`data/videos/tab9-2026-12-09/`: `distance`, `edge`, `fast-locked` with the

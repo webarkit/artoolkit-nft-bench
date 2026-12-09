@@ -29,12 +29,16 @@
     python scripts/check_recording.py dpi --mm 128 159            # measured print size -> dpi and make_marker command
     python scripts/check_recording.py videos data/videos/tab9-2026-10-05 [--size 1280x720 --fps 30]
     python scripts/check_recording.py quality data/videos/tab9-2026-10-05 [--marker data/markers/pinball-d326-l2-i1/pinball --dpi 326]
+    python scripts/check_recording.py quality data/videos/tab9-2026-12-09 --kind distance.mp4=approach --kind fast-locked.mp4=fast
+
+`quality` recognises a clip by the recording guide's names (nftbench.quality.clip_kind). A video it does not recognise is
+reported as CHECK and fails the command, unless `--kind <file>=<kind>` maps it to one of the guide's kinds.
 """
 import argparse
 import sys
 from pathlib import Path
 
-from nftbench.quality import check_chessboard_clip, check_photo, check_poster_clip, clip_kind, render_summary
+from nftbench.quality import POSTER_KINDS, check_chessboard_clip, check_photo, check_poster_clip, clip_kind, render_summary
 from nftbench.recording import check_video, container_tags, print_dpi, sensitive_tags
 
 ap = argparse.ArgumentParser()
@@ -51,13 +55,34 @@ q.add_argument("dir", type=Path)
 q.add_argument("--marker", help="NFT dataset path without extension, to also check KPM detection (needs the native build)")
 q.add_argument("--dpi", type=float, help="dpi of that dataset")
 q.add_argument("--out", type=Path, default=Path("results/local/recording-check"), help="summary images")
+q.add_argument("--kind", action="append", default=[], metavar="FILE=KIND",
+               help=f"check FILE as KIND, one of {', '.join(POSTER_KINDS + ('chessboard',))}; may be repeated")
 a = ap.parse_args()
 
+VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv"}
+
 if a.cmd == "quality":
+    kinds = POSTER_KINDS + ("chessboard",)
+    mapped = {}
+    for spec in a.kind:
+        name, sep, kind = spec.partition("=")
+        if not sep or not name or kind not in kinds:
+            sys.exit(f"--kind {spec}: expected <file>=<kind>, kind one of {', '.join(kinds)}")
+        if not (a.dir / name).is_file():
+            sys.exit(f"--kind {spec}: no file {name} in {a.dir}")
+        if name in mapped:
+            sys.exit(f"--kind {spec}: {name} is mapped twice")
+        mapped[name] = kind
     bad = 0
     for p in sorted(a.dir.iterdir()):
-        kind = clip_kind(p.name)
-        if kind is None or kind == "photo" and p.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
+        kind = mapped.get(p.name) or clip_kind(p.name)
+        if kind is None:
+            if p.suffix.lower() in VIDEO_SUFFIXES:
+                print(f"CHECK {p.name}: clip name not recognised, nothing checked (name it as in docs/recording-guide.md, "
+                      f"or pass --kind {p.name}=<kind>)")
+                bad += 1
+            continue
+        if kind == "photo" and p.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
             continue
         if kind == "photo":
             r = check_photo(p)
@@ -88,7 +113,7 @@ if a.cmd == "dpi":
 w, h = (int(x) for x in a.size.lower().split("x"))
 bad = 0
 for p in sorted(a.dir.iterdir()):
-    if p.suffix.lower() not in {".mp4", ".mov", ".mkv"}:
+    if p.suffix.lower() not in VIDEO_SUFFIXES:
         continue
     r = check_video(p, (w, h), a.fps)
     personal = sensitive_tags(container_tags(p))

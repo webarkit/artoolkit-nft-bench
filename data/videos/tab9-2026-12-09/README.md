@@ -233,16 +233,17 @@ ok    edge.mp4: 1280x720 30.01 fps, 1136 frames, 37.9 s
 ok    fast-locked.mp4: 1280x720 30.01 fps, 905 frames, 30.2 s
 ```
 
-`scripts/check_recording.py quality data/videos/tab9-2026-12-09` prints nothing and exits 0: it recognises clips by the
-recording guide's names (`static-tripod`, `approach`, `tilt`, `roll`, `fast`, `occlusion`, `low-light`, `calib-chessboard`,
-`photo-*`) and skips the others without a word. It was therefore run on byte-identical copies under guide names, outside the
-repository: `distance.mp4` and `edge.mp4` as `approach.mp4` (the default thresholds), `fast-locked.mp4` as `fast.mp4` (exempt
-from the sharpness rule):
+`quality` recognises clips by the recording guide's names (`static-tripod`, `approach`, `tilt`, `roll`, `fast`, `occlusion`,
+`low-light`, `calib-chessboard`, `photo-*`); this session's names are not among them, so without a mapping it reports each
+clip as `CHECK ... clip name not recognised` and exits 1. Run with `--kind`: `distance` and `edge` as `approach` (the default
+thresholds), `fast-locked` as `fast` (exempt from the sharpness rule):
 
 ```
-ok    approach.mp4 (distance.mp4): ground truth 99%, sharp 100%, KPM not checked (pass --marker/--dpi)
-ok    approach.mp4 (edge.mp4): ground truth 99%, sharp 100%, KPM not checked (pass --marker/--dpi)
-ok    fast.mp4 (fast-locked.mp4): ground truth 100%, sharp 100%, KPM not checked (pass --marker/--dpi)
+$ <venv-python> scripts/check_recording.py quality data/videos/tab9-2026-12-09 \
+      --kind distance.mp4=approach --kind edge.mp4=approach --kind fast-locked.mp4=fast
+ok    distance.mp4: ground truth 99%, sharp 100%, KPM not checked (pass --marker/--dpi)
+ok    edge.mp4: ground truth 99%, sharp 100%, KPM not checked (pass --marker/--dpi)
+ok    fast-locked.mp4: ground truth 100%, sharp 100%, KPM not checked (pass --marker/--dpi)
 ```
 
 KPM was not checked: the 327 dpi dataset does not exist yet. ffprobe shows one video stream, no audio stream, and no rotation,
