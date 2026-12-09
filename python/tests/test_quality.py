@@ -125,3 +125,42 @@ def test_summary_samples_pair_each_frame_with_its_own_corners(tmp_path):
         q, conf = segment_quad(frame)
         assert quad is not None and q is not None
         assert np.max(np.abs(q - quad)) < 1e-3
+
+
+def _quality_cli(d, *args):
+    import subprocess, sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    return subprocess.run([sys.executable, str(root / "scripts/check_recording.py"), "quality", str(d),
+                           "--out", str(d.parent / "rep"), *args], capture_output=True, text=True)
+
+
+def test_quality_cli_refuses_an_unrecognised_clip_name(tmp_path):
+    d = tmp_path / "session"; d.mkdir()
+    poster_clip(d / "approach.mp4")
+    poster_clip(d / "distance.mp4")
+    (d / "README.md").write_text("not a clip")
+    p = _quality_cli(d)
+    assert p.returncode == 1
+    assert "ok    approach.mp4" in p.stdout
+    assert "CHECK distance.mp4: clip name not recognised" in p.stdout
+    assert "README.md" not in p.stdout
+
+
+def test_quality_cli_checks_a_clip_mapped_with_kind(tmp_path):
+    d = tmp_path / "session"; d.mkdir()
+    poster_clip(d / "distance.mp4")
+    poster_clip(d / "fast-locked.mp4")
+    p = _quality_cli(d, "--kind", "distance.mp4=approach", "--kind", "fast-locked.mp4=fast")
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "ok    distance.mp4: ground truth" in p.stdout and "ok    fast-locked.mp4: ground truth" in p.stdout
+
+
+def test_quality_cli_refuses_a_bad_kind_mapping(tmp_path):
+    d = tmp_path / "session"; d.mkdir()
+    poster_clip(d / "distance.mp4")
+    for spec, msg in [("missing.mp4=approach", "no file missing.mp4"), ("distance.mp4=sideways", "kind one of"),
+                      ("distance.mp4", "expected <file>=<kind>")]:
+        p = _quality_cli(d, "--kind", spec)
+        assert p.returncode != 0 and msg in p.stderr, (spec, p.stderr)
+        assert "ground truth" not in p.stdout
