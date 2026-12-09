@@ -22,3 +22,17 @@
 * License: LGPL-3.0-or-later, as this repository.
 * Ground truth: none in the files. Poster corners are extracted per frame by `python/nftbench/segment.py`; the session README
   gives its frame-to-frame noise on `static-tripod.mp4`.
+
+## tab9-2026-12-09/
+
+* Source: recorded by the maintainer on 2026-12-09 on the same Tab 9 with Open Camera 1.56.2, 1280x720 at 30 fps, the
+  settings of 2026-11-26, for webarkit's [webarkit#289](https://github.com/webarkit/webarkit/issues/289): `distance.mp4`
+  (49.5 s, 1,486 frames, the poster's size from close to far), `edge.mp4` (37.9 s, 1,136 frames, the poster against the
+  frame's right edge) and `fast-locked.mp4` (30.2 s, 905 frames, fast motion with the exposure locked). The same 127 x 159 mm
+  print (327 dpi), on a white cabinet with vertical seams; the calibration video is 2026-11-26's.
+* Format: H.264, 1280x720, the originals' timestamps kept, no audio and no metadata, re-encoded from the camera originals by
+  `scripts/encode_session.sh` (CRF 22, 22 and 18; 33.5 MB together) and checked against them by `scripts/verify_encode.py`.
+  The originals (SHA-256, sizes), settings, re-encode criteria and checks are in
+  [tab9-2026-12-09/README.md](tab9-2026-12-09/README.md).
+* License: LGPL-3.0-or-later, as this repository.
+* Ground truth: none in the files. Poster corners are extracted per frame by `python/nftbench/segment.py`.

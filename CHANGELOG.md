@@ -8,6 +8,8 @@ line under `[Unreleased]`.
 
 ### Added
 
+- Footage: the Tab 9 session of 2026-12-09 (`data/videos/tab9-2026-12-09/`: `distance`, `edge`, `fast-locked` with the
+  exposure locked), for webarkit#289, made and checked as the session of 2026-11-26.
 - Footage: the Tab 9 session of 2026-11-26 (`data/videos/tab9-2026-11-26/`: `fast`, `static-tripod`, `calib-chessboard`),
   re-encoded from the camera originals by `scripts/encode_session.sh` (original timestamps kept) and checked against them by
   `scripts/verify_encode.py` (timestamps, segmentation acceptance, luma PSNR/SSIM, chessboard calibration).
