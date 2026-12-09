@@ -26,7 +26,7 @@ they are not among that guide's clip names (below). The camera, app and settings
   * `distance`: the poster's size in the image, from close to far and back, nearly frontal and centred;
   * `edge`: the poster held against the frame's right edge, at changing size;
   * `fast-locked`: fast motion, as `fast.mp4` of 2026-11-26, with the exposure locked.
-* **Scene:** the poster on a plain white wall, which is a white cabinet with vertical seams between its doors. In `edge` the
+* **Scene:** the poster on a plain white surface: a white cabinet, not a wall, with vertical seams between its doors. In `edge` the
   seams stay left of the poster.
 
 ## Measurements
@@ -132,9 +132,12 @@ Every try: frames and timestamps identical to the original's, no decode error.
 | `fast-locked` | **18** | 13,799,686 | 905 / 905, 0, 9.1 | 45.63 / 43.42 dB | 0.9952 (0.9918) | **pass, kept** |
 
 **The size rule.** At CRF 18 the three files total 50,524,991 bytes (50.5 MB), over the limit. With `distance` and `edge` at
-CRF 20 they total 40,908,037 bytes (40.9 MB), still over. Both pass at CRF 22, where the total is 33.5 MB; that pair is kept,
-as 2026-11-26 kept the highest passing CRF for its slow clip. (CRF 20 for one and 22 for the other would also fit, at 36.7 or
-37.7 MB.) No CRF was raised past a failing criterion: none failed. `fast-locked` stays at CRF 18.
+CRF 20 they total 40,908,037 bytes (40.9 MB), still over. Three passing combinations fit: `distance` 22 / `edge` 22
+(33,544,879 bytes, 33.5 MB), `distance` 22 / `edge` 20 (36,747,563 bytes, 36.7 MB) and `distance` 20 / `edge` 22
+(37,705,353 bytes, 37.7 MB). **The brief set no rule for choosing among them;** the import chose 22 / 22 after the tries
+above had been read, for the widest margin under the limit and one CRF for both slow clips, as 2026-11-26's ruling kept the
+highest passing CRF for its slow clip. Either mix would also meet every criterion. No CRF was raised past a failing criterion:
+none failed. `fast-locked` stays at CRF 18.
 
 ### Corners, reported (not a criterion)
 
