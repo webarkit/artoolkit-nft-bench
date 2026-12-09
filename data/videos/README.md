@@ -29,7 +29,11 @@
   settings of 2026-11-26, for webarkit's [webarkit#289](https://github.com/webarkit/webarkit/issues/289): `distance.mp4`
   (49.5 s, 1,486 frames, the poster's size from close to far), `edge.mp4` (37.9 s, 1,136 frames, the poster against the
   frame's right edge) and `fast-locked.mp4` (30.2 s, 905 frames, fast motion with the exposure locked). The same 127 x 159 mm
-  print (327 dpi), on a white cabinet with vertical seams; the calibration video is 2026-11-26's.
+  print (327 dpi); the calibration video is 2026-11-26's.
+* Departures from the recording guide, by choice: focus "Continuous", not locked, in all three clips (`distance` and `edge`
+  change the distance); exposure not locked in `distance` and `edge`; the backdrop is a white cabinet with vertical seams,
+  not a plain white wall. The poster touches the frame's edge on 8 frames of `distance` (top) and 13 of `edge` (right), which
+  `segment.py` rejects. All are listed in the session README's limits.
 * Format: H.264, 1280x720, the originals' timestamps kept, no audio and no metadata, re-encoded from the camera originals by
   `scripts/encode_session.sh` (CRF 22, 22 and 18; 33.5 MB together) and checked against them by `scripts/verify_encode.py`.
   The originals (SHA-256, sizes), settings, re-encode criteria and checks are in

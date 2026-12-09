@@ -1,10 +1,15 @@
 # Tab 9 session of 2026-12-09
 
 Three clips recorded for [#13](https://github.com/webarkit/artoolkit-nft-bench/issues/13) and for webarkit's
-[webarkit#289](https://github.com/webarkit/webarkit/issues/289): `distance.mp4`, `edge.mp4` and `fast-locked.mp4`. They follow
-the maintainer's recording guide for webarkit's M13 and [docs/recording-guide.md](../../../docs/recording-guide.md)'s settings;
-they are not among that guide's clip names (below). The camera, app and settings are those of the
-[session of 2026-11-26](../tab9-2026-11-26/README.md), except for the exposure lock on `fast-locked`.
+[webarkit#289](https://github.com/webarkit/webarkit/issues/289): `distance.mp4`, `edge.mp4` and `fast-locked.mp4`, with the
+camera, app and settings of the [session of 2026-11-26](../tab9-2026-11-26/README.md), except for the exposure lock on
+`fast-locked`. Their names are not among [docs/recording-guide.md](../../../docs/recording-guide.md)'s clip names (below). The
+session departs from that guide, each time by choice for this session's purpose ([Limits](#limits)):
+
+* **focus** "Continuous", not locked, in all three clips: `distance` and `edge` change the distance to the poster;
+* **exposure** not locked in `distance` and `edge`, which hold no fast motion (it is locked in `fast-locked`);
+* **the backdrop** is a white cabinet with vertical seams, not the plain white wall the guide and webarkit#289 ask for: it
+  was the white surface available ([Scene and light](#scene-and-light)).
 
 ## Device, app and settings
 
@@ -26,8 +31,26 @@ they are not among that guide's clip names (below). The camera, app and settings
   * `distance`: the poster's size in the image, from close to far and back, nearly frontal and centred;
   * `edge`: the poster held against the frame's right edge, at changing size;
   * `fast-locked`: fast motion, as `fast.mp4` of 2026-11-26, with the exposure locked.
-* **Scene:** the poster on a plain white surface: a white cabinet, not a wall, with vertical seams between its doors. In `edge` the
-  seams stay left of the poster.
+* **Scene:** see below.
+
+## Scene and light
+
+**The backdrop is a white cabinet with vertical seams between its doors, not the plain white wall** that the recording guide
+and webarkit#289 ask for. The poster is taped to one door; small pieces of tape show just above and below it.
+
+What the clips show of the light, looked at on frames of the committed files (frame index, 0-based):
+
+* `distance`, frames 0, 600 and 1200: at the near end (frame 0) the cabinet around the poster is evenly lit. At the far end
+  (frames 600 and 1200) a lamp's bright, warm patch lies on the cabinet at the frame's left side, and the cabinet darkens
+  towards the right; no bright patch on the poster. Seams in view to the poster's left and right (frame 1200) or right
+  (frame 600).
+* `edge`, frames 300 and 900: in frame 300 the lamp's patch is a strong, round highlight on the cabinet at the frame's left
+  (about 25 px from the left edge at 640×360, below mid-height), well left of the poster, with a seam between them; in frame
+  900 no patch is in view. No bright patch on the poster; the seams stay left of it.
+* `fast-locked`, frames 300 and 600: no bright patch in view, on the cabinet or on the poster; a seam to the poster's right
+  (frame 300).
+
+The chat that prepared the import saw the same lamp patch to the poster's left in `distance`, and none on the poster.
 
 ## Measurements
 
@@ -137,7 +160,26 @@ CRF 20 they total 40,908,037 bytes (40.9 MB), still over. Three passing combinat
 (37,705,353 bytes, 37.7 MB). **The brief set no rule for choosing among them;** the import chose 22 / 22 after the tries
 above had been read, for the widest margin under the limit and one CRF for both slow clips, as 2026-11-26's ruling kept the
 highest passing CRF for its slow clip. Either mix would also meet every criterion. No CRF was raised past a failing criterion:
-none failed. `fast-locked` stays at CRF 18.
+none failed. `fast-locked` stays at CRF 18. The maintainer confirmed the 22 / 22 pair on 2026-12-09.
+
+### Frames where the poster touches the frame's edge
+
+From `segment.py` on the committed files: every frame `segment_quad` rejects (confidence below 0.5) was classified by
+repeating its own steps up to its "truncated by the frame border" test, which names the side the poster's region touches.
+Frame indices are 0-based; times are the frames' timestamps.
+
+| clip | frames | time | rejection |
+|---|---|---|---|
+| `distance` | 12–17 (6 frames) | 0.400–0.566 s | touches the top border |
+| `distance` | 1484–1485 (2 frames) | 49.451–49.485 s | touches the top border |
+| `edge` | 595–607 (13 frames) | 19.828–20.228 s | touches the right border |
+| `fast-locked` | none | | |
+
+These are all the frames `segment.py` rejects in the three clips. **They are excluded from any corner-based measurement,** as
+`segment.py` already excludes them. In `distance` they are the near end, where the poster touches the top edge, against
+webarkit#289's "never touching its edges"; `distance`'s far end reaches about 45% of the frame's height (the chat's check),
+against webarkit#289's "about 40%". In `edge` the right edge is touched only at 19.8–20.2 s; the chat's other near-touches
+(about 14, 17, 32 and 37 s) are frames `segment.py` accepts. These are stated limits, not reasons to drop the clips.
 
 ### Corners, reported (not a criterion)
 
@@ -208,12 +250,17 @@ location or device tag in any committed file (only the muxer's and x264's own en
 
 ## Limits
 
-* Focus (Continuous) was not locked in any clip, and the exposure was not locked in `distance` and `edge`: focus and exposure
-  may have changed within and between those clips.
+* Focus (Continuous) was not locked in any clip, although the recording guide asks for focus locked where the app allows it:
+  `distance` and `edge` change the distance to the poster, and a locked focus would blur one end of the range. Focus may have
+  changed within and between the clips.
+* Exposure was not locked in `distance` and `edge`, which hold no fast motion: it may have changed with the framing.
+* The backdrop is a white cabinet with vertical seams, not a plain white wall, and a lamp's bright patch lies on it to the
+  poster's left in `distance` and `edge` ([Scene and light](#scene-and-light)).
 * `fast-locked`'s shutter time is unknown: the exposure lock holds whatever the auto-exposure had chosen, and motion blur
   remains on the fastest frames.
-* `edge` touches or nearly touches the frame's right edge on some frames (about 9% of the chat's sampled frames); there the
-  poster may be partly outside the image.
-* `distance` touches the top edge at about 0.3–0.5 s and at 49.5 s.
+* `edge` touches the frame's right edge on frames 595–607 (19.8–20.2 s) and `distance` the top edge on frames 12–17 and
+  1484–1485 (0.40–0.57 s, 49.45–49.49 s); `segment.py` rejects those frames
+  ([the list](#frames-where-the-poster-touches-the-frames-edge)). `distance`'s far end reaches about 45% of the frame's
+  height, not webarkit#289's "about 40%".
 * The chat's checks on the originals are the chat's own segmentation and motion estimate, not `segment.py`'s.
 * No calibration clip and no photos in this session; the calibration video is 2026-11-26's.
